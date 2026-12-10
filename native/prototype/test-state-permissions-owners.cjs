@@ -29,7 +29,8 @@ function fixture(options={}){
  });
  const sandbox={module:{exports:{}},Buffer,process:{getuid:()=>actor,getgid:()=>primaryGroup,getgroups:()=>[5000,primaryGroup]},require:n=>n==='fs'?io:require(n)};
  vm.runInNewContext(source,sandbox);const logs=[];
- return {state,key,owners,logs,run(uid=5367){actor=uid;return sandbox.module.exports(state,x=>logs.push(x));},close(){fs.rmSync(root,{recursive:true,force:true});}};
+ return {state,key,owners,logs,run(uid=5367){actor=uid;return sandbox.module.exports(state,x=>logs.push(x));},
+  readKey(uid=5367){actor=uid;return sandbox.module.exports.readKey(state,x=>logs.push(x));},close(){fs.rmSync(root,{recursive:true,force:true});}};
 }
 function test(name,options,check){const f=fixture(options);try{check(f);console.log('PASS: '+name);}finally{f.close();}}
 test('foreign 0775 directory with protected developer-owned key remains usable',{keyMode:0o640},f=>{
@@ -66,7 +67,7 @@ test('recovered key enables foreground and power subscriptions with existing Bac
   terminate(){}
  }
  const context={module:{exports:{}},require(n){
-  if(n==='./state-permissions')return()=>f.run();
+  if(n==='./state-permissions')return{readKey:()=>f.readKey()};
   if(n==='os')return{networkInterfaces:()=>({lan:[{internal:false,family:'IPv4',address:'192.0.2.1'}]})};
   if(n==='./vendor/ws')return WS;
   return require(n);

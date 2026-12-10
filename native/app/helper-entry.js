@@ -3,8 +3,8 @@
 // the controller; opening Helper must never clear an emergency-stop latch.
 var root='/media/developer/apps/usr/palm/applications/com.local.nativehome';
 var params;try{params=JSON.parse(process.argv[2]||'{}');}catch(_){params={};}
-if(params.nativeHomeAuto===true||params.nativeHomeStart===true){
- var child=require('child_process').spawn(root+'/detach',[JSON.stringify({nativeHomeAuto:params.nativeHomeAuto===true}),'--controller'],{detached:true,stdio:'ignore'});
+if(params.nativeHomeAuto===true||params.nativeHomeStart===true||params.nativeHomeBoot===true){
+ var child=require('child_process').spawn(root+'/detach',[JSON.stringify({nativeHomeAuto:params.nativeHomeAuto===true,nativeHomeBoot:params.nativeHomeBoot===true}),'--controller'],{detached:true,stdio:'ignore'});
  child.on('error',function(){process.exit(1);});child.unref();
 }else{
  // Anonymous public-bus caller: the controller already owns the app LS2 name.

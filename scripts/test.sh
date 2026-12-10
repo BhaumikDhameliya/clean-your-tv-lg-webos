@@ -23,6 +23,9 @@ node tests/resume.cjs
 node tests/controller-resume.cjs
 node --test tests/controller-resume-home.cjs
 node tests/controller-home.cjs
+node tests/controller-standby.cjs
+node tests/helper-boot-service.cjs
+node tests/helper-boot-launcher.cjs
 for test in native/prototype/test-*.cjs; do node "$test"; done
 mkdir -p build/tests
 cc -std=c99 -Wall -Wextra -Werror native/prototype/filter.c native/prototype/test_filter.c -o build/tests/test-filter

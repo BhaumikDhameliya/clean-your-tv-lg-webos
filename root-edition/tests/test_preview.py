@@ -29,7 +29,7 @@ class PreviewTests(unittest.TestCase):
             self.assertFalse(info['needNetworkToLaunchOnBoot'])
             self.assertEqual((app / 'apps.js').read_text(), 'window.TV_APPS = {apps: [], inputs: []};\n')
             html = (app / 'index.html').read_text()
-            for name in ('native-bootstrap.js', 'helper-control.js', 'renewal-panel.js', 'renewal-panel.css', 'user-data.js', 'update-panel.js', 'profile-bootstrap.js'):
+            for name in ('native-bootstrap.js', 'helper-control.js', 'helper-boot.js', 'renewal-panel.js', 'renewal-panel.css', 'user-data.js', 'update-panel.js', 'profile-bootstrap.js'):
                 self.assertNotIn(name, html)
                 self.assertFalse((app / name).exists())
             self.assertIn('root-settings.js', html)

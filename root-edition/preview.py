@@ -41,7 +41,7 @@ def prepare(version='0.0.1'):
             raise ValueError('Unpackaged manifest resource: ' + field)
     html = files['index.html'].decode()
     # Older launcher sources may still include the now-inert compatibility entry.
-    html = html.replace('<script src="native-bootstrap.js"></script>', '').replace('<script src="helper-control.js"></script>', '')
+    html = html.replace('<script src="native-bootstrap.js"></script>', '').replace('<script src="helper-control.js"></script>', '').replace('<script src="helper-boot.js"></script>', '')
     tags = ['<script src="' + name + '"></script>' for name in (
         'renewal-panel.js',
         'user-data.js', 'update-panel.js')]

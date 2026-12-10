@@ -9,5 +9,9 @@ function run(params){
 let r=run({});assert.equal(r.spawns.length,0);assert.equal(r.calls[0].p.id,'com.gathin.tvhome');assert.equal(r.calls[0].p.params.showHelper,true);
 r=run({nativeHomeAuto:true});assert.equal(r.calls.length,0);assert.equal(r.spawns.length,1);assert.equal(JSON.parse(r.spawns[0][1][0]).nativeHomeAuto,true);
 r=run({nativeHomeStart:true});assert.equal(r.calls.length,0);assert.equal(JSON.parse(r.spawns[0][1][0]).nativeHomeAuto,false);
+r=run({nativeHomeBoot:true});assert.equal(r.calls.length,0);assert.equal(r.spawns.length,1);
+{const p=JSON.parse(r.spawns[0][1][0]);assert.equal(p.nativeHomeBoot,true);assert.equal(p.nativeHomeAuto,false);}
+r=run({nativeHomeAuto:true});assert.equal(JSON.parse(r.spawns[0][1][0]).nativeHomeBoot,false);
+r=run({nativeHomeBoot:'true'});assert.equal(r.spawns.length,0,'only a boolean allows a boot start');
 r=run({nativeHomeAuto:'true'});assert.equal(r.spawns.length,0,'only a boolean allows unattended start');
 console.log('PASS Helper manual explanation, silent background launch and explicit restart');

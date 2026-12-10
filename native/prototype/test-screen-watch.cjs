@@ -8,7 +8,7 @@ function setup(withPower,secure=true){
   terminate(){if(!this.ended){this.ended=true;this.emit('close',1006);}}
   ping(){this.pings=(this.pings||0)+1;}
  }
- const sandbox={module:{exports:{}},require(n){return n==='./state-permissions'?()=>typeof secure==='function'?secure():secure:n==='fs'?{readFileSync:()=>{reads++;return '{"key":"private-test-key"}';}}:n==='os'?{networkInterfaces:()=>({lo:[{internal:true,family:'IPv4',address:'127.0.0.1'}],wlan:[{internal:false,family:'IPv4',address:'192.0.2.50'}]})}:WS;},setTimeout(f,ms){timers.set(++seq,{f,ms});return seq;},clearTimeout(i){timers.delete(i);},setInterval(f,ms){timers.set(++seq,{f,ms,interval:true});return seq;},clearInterval(i){timers.delete(i);}};
+ const sandbox={module:{exports:{}},require(n){return n==='./state-permissions'?{readKey(){const ok=typeof secure==='function'?secure():secure;if(ok==='missing')return {ok:false,reason:'missing-pairing-key'};if(!ok)return {ok:false,reason:'state-permissions'};reads++;return {ok:true,key:'private-test-key'};}}:n==='fs'?{readFileSync:()=>{throw Error('screen watch must read the key through state-permissions');}}:n==='os'?{networkInterfaces:()=>({lo:[{internal:true,family:'IPv4',address:'127.0.0.1'}],wlan:[{internal:false,family:'IPv4',address:'192.0.2.50'}]})}:WS;},setTimeout(f,ms){timers.set(++seq,{f,ms});return seq;},clearTimeout(i){timers.delete(i);},setInterval(f,ms){timers.set(++seq,{f,ms,interval:true});return seq;},clearInterval(i){timers.delete(i);}};
  vm.runInNewContext(source,sandbox);
  let watcher=sandbox.module.exports('/state',x=>logs.push(x),x=>events.push(x),()=>resets++,withPower?x=>power.push(x):undefined);
  return {watcher,WS,logs,events,power,timers,resets:()=>resets,reads:()=>reads};
@@ -52,3 +52,7 @@ a.deepEqual(t.events,['app']);a.equal(t.power[0].state,'Active');
 a.equal(JSON.stringify(t.logs).includes('private-test-key'),false);
 t.watcher.close();a.equal(t.timers.size,0);
 console.log('PASS: unsafe boot retries without key access, recovery enables foreground/power monitoring, stop cancels retries');
+
+t=setup(false,'missing');a.equal(t.WS.last,undefined);a.equal(t.logs[0].reason,'missing-pairing-key');
+a.equal(t.timers.size,0,'missing pairing waits for a new pairing instead of retrying');
+console.log('PASS: missing pairing is reported once without retry');

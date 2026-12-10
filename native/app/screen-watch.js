@@ -1,5 +1,5 @@
 'use strict';
-var fs=require('fs'),os=require('os'),WebSocket=require('./vendor/ws');
+var os=require('os'),WebSocket=require('./vendor/ws');
 // Local self-connection: the TV rejects loopback, but accepts its own LAN address.
 // Never accepts a remote endpoint or launches anything itself.
 module.exports=function(data,log,onForeground,onReset,onPower){
@@ -8,11 +8,9 @@ module.exports=function(data,log,onForeground,onReset,onPower){
  function connect(){
   if(closed)return;
   onReset();
-  if(!require('./state-permissions')(data,log)){log({event:'screen-watch-unavailable',reason:'state-permissions'});later();return;}
-  var key,addresses=[];
-  try{key=JSON.parse(fs.readFileSync(data+'/ssap-key.json','utf8')).key;
-   if(typeof key!=='string'||!key)throw Error('missing-key');
-  }catch(e){log({event:'screen-watch-unavailable',reason:'missing-pairing-key'});return;}
+  // Boot widens the shared state to 0777; readKey falls back to Helper's private copy.
+  var found=require('./state-permissions').readKey(data,log),key=found.key,addresses=[];
+  if(!found.ok){log({event:'screen-watch-unavailable',reason:found.reason});if(found.reason!=='missing-pairing-key')later();return;}
   var interfaces=os.networkInterfaces();
   Object.keys(interfaces).forEach(function(name){interfaces[name].forEach(function(a){
    if(!a.internal&&(a.family==='IPv4'||a.family===4)&&a.address.indexOf('169.254.')!==0)addresses.push(a.address);

@@ -17,13 +17,13 @@ function complete(message,result){
 service.register('status',function(m){try{m.respond({returnValue:true,state:read(),boot:boot(),blocked:blocked(),running:running(),callback:readDebug('/tmp/nativehome-boot-callback.json'),complete:readDebug('/tmp/nativehome-boot-complete.json')});}catch(e){m.respond({returnValue:false,errorText:String(e)});}});
 service.register('disable',function(m){try{save({enabled:false});call('luna://com.palm.activitymanager/cancel',{activityName:name},function(r){m.respond({returnValue:true,cancel:r});});}catch(e){m.respond({returnValue:false,errorText:String(e)});}});
 service.register('enable',function(m){try{save({enabled:true,boot:boot(),schema:3});m.respond({returnValue:true});}catch(e){m.respond({returnValue:false,errorText:String(e)});}});
-service.register('tick',function(m){try{
- if(blocked()){complete(m,{blocked:true});return;}
- var next=claim(read(),boot(),blocked());if(!next){complete(m,{skipped:true});return;}
- // Persist before launching: a crash or watchdog exit must never create a restart loop.
- next.schema=3;next.claimedAt=Date.now();save(next);
- call('luna://com.webos.applicationManager/launch',{id:'com.local.nativehome',params:{nativeHomeAuto:true}},function(r){next.launch=r;save(next);complete(m,r);});
-}catch(e){complete(m,{returnValue:false,errorText:String(e)});}});
+// A native launch can take the screen from the app the viewer has opened (seen
+// restarting YouTube about a minute after power-on). The periodic boot activity
+// cannot tell what is on screen, so it no longer launches Helper. The launcher
+// launches Helper with nativeHomeBoot instead; webOS denies it calls to this service.
+service.register('tick',function(m){try{complete(m,{skipped:true,reason:'launcher-start'});}
+catch(e){complete(m,{returnValue:false,errorText:String(e)});}});
+
 
 function readDebug(p){try{return JSON.parse(fs.readFileSync(p,'utf8'));}catch(e){return null;}}
 
